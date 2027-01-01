@@ -1,6 +1,25 @@
-// 湯切り一閃 Ver.2.0 - game logic
+
+// 湯切り一閃 Ver.4.0 - Online Ranking
+
+// Supabase接続
+const SUPABASE_URL = 'https://lttaovzksltgnujhxfgf.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_3tbfkuf_psQ5eiOEsV9u7A_JAdkgqo5';
+
+let supabase = null;
+
+const supabaseReady = import('https://esm.sh/@supabase/supabase-js@2')
+  .then(({ createClient }) => {
+    supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+    console.log('Supabase接続準備完了');
+  })
+  .catch(error => {
+    console.error('Supabaseの読み込みに失敗:', error);
+  });
+
+// 画面要素
 const screens = {
   title: document.getElementById('title-screen'),
+  ranking: document.getElementById('ranking-screen'),
   countdown: document.getElementById('countdown-screen'),
   play: document.getElementById('play-screen'),
   result: document.getElementById('result-screen')
@@ -10,10 +29,19 @@ const statusLabel = document.getElementById('status-label');
 const bestScoreDisplay = document.getElementById('best-score');
 const headerStageLabel = document.getElementById('header-stage-label');
 const selectedBestDisplay = document.getElementById('selected-best');
+
 const startButton = document.getElementById('start-button');
 const stopButton = document.getElementById('stop-button');
 const retryButton = document.getElementById('retry-button');
 const homeButton = document.getElementById('home-button');
+
+const rankingButton = document.getElementById('ranking-button');
+const rankingHomeButton = document.getElementById('ranking-home-button');
+const loadRankingButton = document.getElementById('load-ranking');
+const rankingStageSelect = document.getElementById('ranking-stage');
+const rankingList = document.getElementById('ranking-list');
+const rankingMessage = document.getElementById('ranking-message');
+
 const countdownNumber = document.getElementById('countdown-number');
 const countdownLine = document.getElementById('countdown-line');
 const playLine = document.getElementById('play-line');
@@ -27,20 +55,29 @@ const resultDiff = document.getElementById('result-diff');
 const resultStage = document.getElementById('result-stage');
 const resultBest = document.getElementById('result-best');
 const newRecordBanner = document.getElementById('new-record-banner');
+
 const timeOptions = document.querySelectorAll('.stage-option');
+const playerNameInput = document.getElementById('player-name');
 
 const STAGES = {
   3: { name: '初級', target: 3 },
   5: { name: '中級', target: 5 },
   7: { name: '上級', target: 7 }
 };
+
 const BEST_KEY = 'yugiri-isshun-stage-records-v2';
+const NAME_KEY = 'yugiri-player-name';
+
 let stageTime = 5;
 let state = 'title';
 let startTime = 0;
 let timerIds = [];
 
-// ステージごとに誤差の自己ベストを保存する。小さいほど良い記録。
+// プレイヤー名を保存・復元
+playerNameInput.value =
+  localStorage.getItem(NAME_KEY) || 'ラーメン職人';
+
+// ローカル自己ベスト
 function loadRecords() {
   try {
     const saved = JSON.parse(localStorage.getItem(BEST_KEY));
@@ -53,23 +90,32 @@ function loadRecords() {
     return { 3: null, 5: null, 7: null };
   }
 }
+
 function validRecord(value) {
-  return typeof value === 'number' && Number.isFinite(value) && value >= 0 ? value : null;
+  return typeof value === 'number' &&
+    Number.isFinite(value) && value >= 0 ? value : null;
 }
+
 let records = loadRecords();
 
 function stageName(time = stageTime) {
   return STAGES[time].name;
 }
+
 function formatError(value) {
   return value === null ? '未記録' : `±${value.toFixed(2)}秒`;
 }
+
 function updateBestDisplays() {
   const best = records[stageTime];
-  bestScoreDisplay.textContent = best === null ? '---' : `±${best.toFixed(2)}秒`;
+
+  bestScoreDisplay.textContent =
+    best === null ? '---' : `±${best.toFixed(2)}秒`;
+
   headerStageLabel.textContent = `${stageName()} BEST`;
   selectedBestDisplay.textContent = formatError(best);
 }
+
 function saveRecords() {
   try {
     localStorage.setItem(BEST_KEY, JSON.stringify(records));
@@ -77,19 +123,25 @@ function saveRecords() {
     console.warn('記録を保存できませんでした:', error);
   }
 }
+
 updateBestDisplays();
 
+// 画面切り替え
 function showScreen(name) {
   Object.entries(screens).forEach(([key, element]) => {
     element.classList.toggle('hidden', key !== name);
   });
+
   state = name;
+
   const labels = {
     title: '営業前・ステージ選択',
+    ranking: '職人ランキング',
     countdown: '麺を投入！',
     play: '茹で上げ中…',
     result: '盛り付け・提供！'
   };
+
   statusLabel.textContent = labels[name];
 }
 
@@ -98,34 +150,65 @@ function later(callback, delay) {
     timerIds = timerIds.filter(timerId => timerId !== id);
     callback();
   }, delay);
+
   timerIds.push(id);
   return id;
 }
+
 function clearTimers() {
   timerIds.forEach(id => clearTimeout(id));
   timerIds = [];
 }
 
 // ステージ選択
- timeOptions.forEach(button => {
+timeOptions.forEach(button => {
   button.addEventListener('click', () => {
     if (state !== 'title') return;
+
     stageTime = Number(button.dataset.time);
-    timeOptions.forEach(option => option.classList.toggle('selected', option === button));
+
+    timeOptions.forEach(option =>
+      option.classList.toggle('selected', option === button)
+    );
+
     updateBestDisplays();
   });
 });
 
+// ゲーム開始
 function startGame() {
   if (state === 'countdown' || state === 'play') return;
+
+  const playerName = playerNameInput.value.trim();
+
+  if (!playerName) {
+    alert('職人名を入力してください！');
+    playerNameInput.focus();
+    return;
+  }
+
+  playerNameInput.value = playerName;
+  localStorage.setItem(NAME_KEY, playerName);
+
   clearTimers();
   targetDisplay.textContent = stageTime.toFixed(2);
   countdownLine.textContent = `${stageName()}の修行だ。集中しろ！`;
+
   showScreen('countdown');
+
   let count = 3;
   countdownNumber.textContent = count;
-  later(() => { count = 2; countdownNumber.textContent = count; }, 1000);
-  later(() => { count = 1; countdownNumber.textContent = count; }, 2000);
+
+  later(() => {
+    count = 2;
+    countdownNumber.textContent = count;
+  }, 1000);
+
+  later(() => {
+    count = 1;
+    countdownNumber.textContent = count;
+  }, 2000);
+
   later(() => {
     countdownNumber.textContent = 'GO!';
     countdownLine.textContent = '麺を投入！ここから勝負だ！';
@@ -135,7 +218,10 @@ function startGame() {
 
 function beginCooking() {
   if (state !== 'countdown') return;
-  playLine.textContent = `${stageName()}・目標${stageTime}秒。湯気と麺を見ろ！`;
+
+  playLine.textContent =
+    `${stageName()}・目標${stageTime}秒。湯気と麺を見ろ！`;
+
   showScreen('play');
   startTime = performance.now();
   stopButton.focus();
@@ -143,22 +229,99 @@ function beginCooking() {
 
 function stopCooking() {
   if (state !== 'play') return;
+
   const elapsed = (performance.now() - startTime) / 1000;
+
   if (elapsed < 0.2) return;
+
   showResult(elapsed);
 }
 
+// ランク判定
 function getRank(difference) {
-  if (difference <= 0.05) return { name: 'LEGEND', message: '神業だ……！大将も脱帽の湯切り！', className: 'legend' };
-  if (difference <= 0.15) return { name: 'PERFECT', message: '完璧な湯切り！最高の一杯だ！', className: '' };
-  if (difference <= 0.35) return { name: 'EXCELLENT', message: '素晴らしい感覚。かなりの腕前だ！', className: '' };
-  if (difference <= 0.7) return { name: 'GOOD', message: 'いい線だ。もう少し感覚を研ぎ澄ませ！', className: '' };
-  if (difference <= 1.2) return { name: 'NORMAL', message: 'まだまだ修行が必要だな。', className: '' };
+  if (difference <= 0.05)
+    return { name: 'LEGEND', message: '神業だ……！大将も脱帽の湯切り！', className: 'legend' };
+
+  if (difference <= 0.15)
+    return { name: 'PERFECT', message: '完璧な湯切り！最高の一杯だ！', className: '' };
+
+  if (difference <= 0.35)
+    return { name: 'EXCELLENT', message: '素晴らしい感覚。かなりの腕前だ！', className: '' };
+
+  if (difference <= 0.7)
+    return { name: 'GOOD', message: 'いい線だ。もう少し感覚を研ぎ澄ませ！', className: '' };
+
+  if (difference <= 1.2)
+    return { name: 'NORMAL', message: 'まだまだ修行が必要だな。', className: '' };
+
   return { name: 'MISS', message: '麺が伸びちまった……出直してこい！', className: 'miss' };
 }
 
+// オンライン自己ベスト送信
+async function submitOnlineRecord(playerName, stage, difference) {
+  try {
+    await supabaseReady;
+
+    if (!supabase) {
+      throw new Error('Supabaseに接続できませんでした');
+    }
+
+    // 今回から誤差を秒単位の小数で保存
+    const score = Number(difference.toFixed(2));
+
+    const { data: existing, error: selectError } = await supabase
+      .from('scores')
+      .select('score')
+      .eq('player_name', playerName)
+      .eq('stage_time', stage)
+      .maybeSingle();
+
+    if (selectError) throw selectError;
+
+    // すでにオンライン記録の方が良ければ更新しない
+    if (existing && Number(existing.score) <= score) {
+      resultLine.textContent = 'オンライン記録も自己ベストだ！';
+      return;
+    }
+
+    let result;
+
+    if (existing) {
+      result = await supabase
+        .from('scores')
+        .update({ score })
+        .eq('player_name', playerName)
+        .eq('stage_time', stage);
+    } else {
+      result = await supabase
+        .from('scores')
+        .insert({
+          player_name: playerName,
+          stage_time: stage,
+          score
+        });
+    }
+
+    if (result.error) throw result.error;
+
+    resultLine.textContent = 'オンライン自己ベスト更新！';
+
+    console.log('オンライン記録を保存しました:', {
+      playerName,
+      stage,
+      score
+    });
+
+  } catch (error) {
+    console.error('オンライン記録の保存に失敗:', error);
+    resultLine.textContent = 'オンライン保存に失敗しました。';
+  }
+}
+
+// 結果表示
 function showResult(elapsed) {
   clearTimers();
+
   const difference = Math.abs(elapsed - stageTime);
   const rank = getRank(difference);
   const oldBest = records[stageTime];
@@ -177,28 +340,115 @@ function showResult(elapsed) {
   resultDiff.textContent = `±${difference.toFixed(2)}秒`;
   resultStage.textContent = stageName();
   resultBest.textContent = formatError(records[stageTime]);
+
   newRecordBanner.classList.toggle('hidden', !isNewRecord);
-  resultLine.textContent = isNewRecord ? 'おおっ！今日一番の湯切りだ！' : 'よし、いい一杯に仕上がった！';
+
+  resultLine.textContent = isNewRecord
+    ? 'おおっ！今日一番の湯切りだ！'
+    : 'よし、いい一杯に仕上がった！';
+
   updateBestDisplays();
   showScreen('result');
+
+  if (isNewRecord) {
+    const playerName = playerNameInput.value.trim();
+    submitOnlineRecord(playerName, stageTime, difference);
+  }
 }
 
+// オンラインランキング取得
+async function loadRanking() {
+  const selectedStage = Number(rankingStageSelect.value);
+
+  rankingMessage.textContent = 'ランキングを取得中...';
+  rankingList.replaceChildren();
+
+  try {
+    await supabaseReady;
+
+    if (!supabase) {
+      throw new Error('Supabaseに接続できませんでした');
+    }
+
+    const { data, error } = await supabase
+      .from('scores')
+      .select('player_name, score')
+      .eq('stage_time', selectedStage)
+      .order('score', { ascending: true })
+      .limit(10);
+
+    if (error) throw error;
+
+    rankingList.replaceChildren();
+
+    if (data.length === 0) {
+      rankingMessage.textContent = 'まだ記録がありません。最初の職人を目指そう！';
+      return;
+    }
+
+    data.forEach((player, index) => {
+      const tr = document.createElement('tr');
+
+      const rankCell = document.createElement('td');
+      rankCell.textContent = index + 1;
+
+      const nameCell = document.createElement('td');
+      nameCell.textContent = player.player_name;
+
+      const scoreCell = document.createElement('td');
+      scoreCell.textContent =
+        `±${Number(player.score).toFixed(2)}秒`;
+
+      tr.append(rankCell, nameCell, scoreCell);
+      rankingList.appendChild(tr);
+    });
+
+    rankingMessage.textContent =
+      `${stageName(selectedStage)}・上位${data.length}名`;
+
+  } catch (error) {
+    console.error('ランキング取得エラー:', error);
+    rankingMessage.textContent =
+      'ランキングを取得できませんでした。通信状況を確認してください。';
+  }
+}
+
+// ボタン操作
 startButton.addEventListener('click', startGame);
 stopButton.addEventListener('click', stopCooking);
 retryButton.addEventListener('click', startGame);
+
 homeButton.addEventListener('click', () => {
   clearTimers();
   updateBestDisplays();
   showScreen('title');
 });
 
+// ランキング画面へ
+rankingButton.addEventListener('click', () => {
+  rankingStageSelect.value = String(stageTime);
+  showScreen('ranking');
+  loadRanking();
+});
+
+// ランキング更新
+loadRankingButton.addEventListener('click', loadRanking);
+
+// ランキングから戻る
+rankingHomeButton.addEventListener('click', () => {
+  updateBestDisplays();
+  showScreen('title');
+});
+
+// スペースキーでも湯切り
 document.addEventListener('keydown', event => {
   if (event.code !== 'Space' || event.repeat || state !== 'play') return;
+
   event.preventDefault();
   stopCooking();
 });
 
-// タブを離れた場合、カウントダウン中のタイマーを安全に中断する。
+// タブを離れた場合の安全処理
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && state === 'countdown') {
     clearTimers();

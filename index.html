@@ -1,6 +1,16 @@
+
 <!DOCTYPE html>
 <html lang="ja">
 <head>
+  <!-- Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-1RB5F6GX4L"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-1RB5F6GX4L');
+</script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#171c28">
@@ -26,12 +36,15 @@
       <div class="shop-status"><span class="status-light"></span><span id="status-label">営業前</span><span class="shop-number">SINCE 2026</span></div>
 
       <div class="screen">
+
+        <!-- タイトル画面 -->
         <section id="title-screen" class="game-screen">
           <div class="title-layout">
             <div class="hero-copy">
               <p class="eyebrow">RAMEN MASTER TRAINING</p>
               <h2 class="main-title">湯切りの<br><em>極意。</em></h2>
               <p class="tagline">その一瞬に、魂を込めろ。</p>
+
               <div class="stage-panel">
                 <p class="panel-label">修行するステージを選べ</p>
                 <div class="stage-options">
@@ -41,8 +54,22 @@
                 </div>
                 <div class="selected-record"><span>このステージの自己ベスト</span><strong id="selected-best">未記録</strong></div>
               </div>
+
+              <div class="player-entry">
+                <label for="player-name">職人名（ランキングに表示）</label>
+                <input
+                  id="player-name"
+                  type="text"
+                  maxlength="12"
+                  placeholder="名前を入力"
+                  value="ラーメン職人"
+                >
+              </div>
+
               <button id="start-button" class="main-button"><span>修行開始</span><b>▶</b></button>
+              <button id="ranking-button" class="sub-button">オンラインランキングを見る</button>
             </div>
+
             <div class="chef-scene">
               <div class="steam-cloud cloud-a">〰</div><div class="steam-cloud cloud-b">〰</div>
               <div class="chef-speech" id="chef-title-line">いらっしゃい！<br>腕を見せてみな！</div>
@@ -59,6 +86,47 @@
           </div>
         </section>
 
+        <!-- ランキング画面 -->
+        <section id="ranking-screen" class="game-screen hidden">
+          <p class="eyebrow">RAMEN MASTER · ONLINE RANKING</p>
+          <h2 class="instruction">職人ランキング</h2>
+          <p class="description">全国の職人たちと腕を競え。</p>
+
+          <div class="ranking-controls">
+            <label for="ranking-stage">ステージ</label>
+            <select id="ranking-stage">
+              <option value="3">初級・3秒</option>
+              <option value="5" selected>中級・5秒</option>
+              <option value="7">上級・7秒</option>
+            </select>
+            <button id="load-ranking" class="main-button">
+              <span>ランキング更新</span><b>↻</b>
+            </button>
+          </div>
+
+          <p id="ranking-message" class="description">ランキングを取得してください。</p>
+
+          <div class="ranking-table-wrap">
+            <table class="ranking-table">
+              <thead>
+                <tr>
+                  <th>順位</th>
+                  <th>職人名</th>
+                  <th>誤差</th>
+                </tr>
+              </thead>
+              <tbody id="ranking-list">
+                <tr>
+                  <td colspan="3">ランキングを取得してください</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <button id="ranking-home-button" class="sub-button">ステージ選択に戻る</button>
+        </section>
+
+        <!-- カウントダウン画面 -->
         <section id="countdown-screen" class="game-screen hidden">
           <p class="eyebrow">STEP 01 · NOODLES IN</p>
           <div class="chef-row"><div class="mini-chef">👨🏻‍🍳</div><p id="countdown-line" class="chef-line">鍋の準備はいいか！</p></div>
@@ -68,6 +136,7 @@
           <p class="description">「スタート！」の合図から計測開始。</p>
         </section>
 
+        <!-- プレイ画面 -->
         <section id="play-screen" class="game-screen hidden">
           <p class="eyebrow">STEP 02 · COOKING</p>
           <div class="chef-row"><div class="mini-chef">👨🏻‍🍳</div><p id="play-line" class="chef-line">麺の様子を見極めろ！</p></div>
@@ -79,6 +148,7 @@
           <button id="stop-button" class="main-button stop-button"><span>湯切り！！</span><b>⚡</b></button>
         </section>
 
+        <!-- 結果画面 -->
         <section id="result-screen" class="game-screen hidden">
           <p class="eyebrow">STEP 03 · SERVE THE BOWL</p>
           <div class="result-chef"><span class="mini-chef">👨🏻‍🍳</span><span id="result-line">よし、盛り付けだ！</span></div>

@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>Supabaseランキング</title>
+</head>
+
+<body>
+  <h1>ランキングテスト</h1>
+
+  <h2>スコア登録</h2>
+
+  <input id="playerName" type="text" placeholder="プレイヤー名">
+
+  <input
+    id="playerScore"
+    type="number"
+    step="0.01"
+    min="0"
+    placeholder="誤差（秒）"
+  >
+
+  <select id="stageTime">
+    <option value="3">3秒ステージ</option>
+    <option value="5">5秒ステージ</option>
+    <option value="7">7秒ステージ</option>
+  </select>
+
+  <button id="submit">スコアを登録</button>
+
+  <p id="message"></p>
+
+  <h2>ランキング</h2>
+
+  <select id="rankingStage">
+    <option value="3">3秒ステージ</option>
+    <option value="5">5秒ステージ</option>
+    <option value="7">7秒ステージ</option>
+  </select>
+
+  <button id="load">ランキングを取得</button>
+
+  <table border="1">
+    <thead>
+      <tr>
+        <th>順位</th>
+        <th>プレイヤー</th>
+        <th>誤差</th>
+      </tr>
+    </thead>
+
+    <tbody id="ranking">
+      <tr>
+        <td colspan="3">ランキングを取得してください</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <script type="module">
+
+    import { createClient } from
+      "https://esm.sh/@supabase/supabase-js@2";
+
+    const SUPABASE_URL =
+      "https://lttaovzksltgnujhxfgf.supabase.co";
+
+    const SUPABASE_KEY =
+      "sb_publishable_3tbfkuf_psQ5eiOEsV9u7A_JAdkgqo5";
+
+    const supabase = createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
+
+    // ① スコア登録
+    document.getElementById("submit").addEventListener("click", async () => {
+
+      const name = document.getElementById("playerName").value.trim();
+      const scoreInput = document.getElementById("playerScore").value;
+      const scoreSeconds = Number(scoreInput);
+      const stageTime = Number(document.getElementById("stageTime").value);
+
+      const message = document.getElementById("message");
+
+      if (name === "" || scoreInput === "") {
+        message.textContent = "名前と誤差を入力してください";
+        return;
+      }
+
+      if (!Number.isFinite(scoreSeconds) || scoreSeconds < 0) {
+        message.textContent = "誤差は0以上の数字にしてください";
+        return;
+      }
+
+      // 秒を100倍して整数に変換
+      const score = Math.round(scoreSeconds * 100);
+
+      const { error } = await supabase
+        .from("scores")
+        .insert({
+          player_name: name,
+          score: score,
+          stage_time: stageTime
+        });
+
+      if (error) {
+        message.textContent = "登録失敗：" + error.message;
+        console.error(error);
+        return;
+      }
+
+      message.textContent = "登録成功！";
+
+      document.getElementById("playerName").value = "";
+      document.getElementById("playerScore").value = "";
+
+    });
+
+
+    // ② ランキング取得
+    document.getElementById("load").addEventListener("click", async () => {
+
+      const ranking = document.getElementById("ranking");
+      const stageTime = Number(
+        document.getElementById("rankingStage").value
+      );
+
+      ranking.textContent = "取得中...";
+
+      try {
+
+        const { data, error } = await supabase
+          .from("scores")
+          .select("*")
+          .eq("stage_time", stageTime)
+          .order("score", { ascending: true })
+          .limit(10);
+
+        if (error) {
+          console.error(error);
+          ranking.textContent = error.message;
+          return;
+        }
+
+        ranking.replaceChildren();
+
+        data.forEach((player, index) => {
+
+          const tr = document.createElement("tr");
+
+          const values = [
+            index + 1,
+            player.player_name,
+            (player.score / 100).toFixed(2) + "秒"
+          ];
+
+          values.forEach(value => {
+            const td = document.createElement("td");
+            td.textContent = value;
+            tr.appendChild(td);
+          });
+
+          ranking.appendChild(tr);
+
+        });
+
+        if (data.length === 0) {
+          ranking.textContent = "データがありません";
+        }
+
+      } catch (err) {
+        console.error(err);
+        ranking.textContent = "通信エラー：" + err.message;
+      }
+
+    });
+
+  </script>
+
+</body>
+</html>
