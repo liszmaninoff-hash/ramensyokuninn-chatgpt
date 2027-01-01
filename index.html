@@ -2,28 +2,32 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <!-- Google Analytics -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-1RB5F6GX4L"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', 'G-1RB5F6GX4L');
-</script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#171c28">
-  <title>麺へのこだわり｜RAMEN MASTER</title>
-  <link rel="stylesheet" href="style.css">
-  <script src="script.js" defer></script>
+  <title>湯切り一閃｜RAMEN MASTER</title>
+  <link rel="stylesheet" href="style.css?v=8">
+
+  <!-- Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-1RB5F6GX4L"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){window.dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-1RB5F6GX4L');
+  </script>
+
+  <script src="script.js?v=8" defer></script>
 </head>
 <body>
   <main class="game">
     <header class="topbar">
       <div class="brand">
         <div class="brand-mark">湯</div>
-        <div><p class="brand-kicker">RAMEN ARCADE</p><h1>麵へのこだわり</h1></div>
+        <div>
+          <p class="brand-kicker">RAMEN ARCADE</p>
+          <h1>湯切り一閃</h1>
+        </div>
       </div>
       <div class="header-record">
         <span id="header-stage-label">中級 BEST</span>
@@ -32,8 +36,17 @@
     </header>
 
     <section class="shop-frame">
-      <div class="shop-sign"><span class="sign-lantern">🍜</span><span>らーめん処　湯切り一閃</span><span class="sign-lantern">🍜</span></div>
-      <div class="shop-status"><span class="status-light"></span><span id="status-label">営業前</span><span class="shop-number">SINCE 2026</span></div>
+      <div class="shop-sign">
+        <span class="sign-lantern">🍜</span>
+        <span>らーめん処　湯切り一閃</span>
+        <span class="sign-lantern">🍜</span>
+      </div>
+
+      <div class="shop-status">
+        <span class="status-light"></span>
+        <span id="status-label">営業前</span>
+        <span class="shop-number">SINCE 2026</span>
+      </div>
 
       <div class="screen">
 
@@ -47,40 +60,71 @@
 
               <div class="stage-panel">
                 <p class="panel-label">修行するステージを選べ</p>
+
                 <div class="stage-options">
-                  <button class="stage-option" data-time="3"><span>初級</span><strong>3秒</strong><small>見習い</small></button>
-                  <button class="stage-option selected" data-time="5"><span>中級</span><strong>5秒</strong><small>職人</small></button>
-                  <button class="stage-option" data-time="7"><span>上級</span><strong>7秒</strong><small>達人</small></button>
+                  <button class="stage-option" data-time="3">
+                    <span>初級</span>
+                    <strong>3秒</strong>
+                    <small>見習い</small>
+                  </button>
+                  <button class="stage-option selected" data-time="5">
+                    <span>中級</span>
+                    <strong>5秒</strong>
+                    <small>職人</small>
+                  </button>
+                  <button class="stage-option" data-time="7">
+                    <span>上級</span>
+                    <strong>7秒</strong>
+                    <small>達人</small>
+                  </button>
                 </div>
-                <div class="selected-record"><span>このステージの自己ベスト</span><strong id="selected-best">未記録</strong></div>
+
+                <div class="selected-record">
+                  <span>このステージの自己ベスト</span>
+                  <strong id="selected-best">未記録</strong>
+                </div>
               </div>
 
-              <div class="player-entry">
-                <label for="player-name">職人名（ランキングに表示）</label>
-                <input
-                  id="player-name"
-                  type="text"
-                  maxlength="12"
-                  placeholder="名前を入力"
-                  value="ラーメン職人"
-                >
-              </div>
+              <label for="player-name">職人名</label>
+              <input id="player-name" type="text" maxlength="20" placeholder="職人名を入力">
 
-              <button id="start-button" class="main-button"><span>修行開始</span><b>▶</b></button>
-              <button id="ranking-button" class="sub-button">オンラインランキングを見る</button>
+              <button id="start-button" class="main-button">
+                <span>修行開始</span>
+                <b>▶</b>
+              </button>
+
+              <button id="ranking-button" class="sub-button">
+                ランキングを見る
+              </button>
             </div>
 
             <div class="chef-scene">
-              <div class="steam-cloud cloud-a">〰</div><div class="steam-cloud cloud-b">〰</div>
-              <div class="chef-speech" id="chef-title-line">いらっしゃい！<br>腕を見せてみな！</div>
-              <div class="taisho" aria-label="腕組みをしたラーメン屋の大将">
+              <div class="steam-cloud cloud-a">〰</div>
+              <div class="steam-cloud cloud-b">〰</div>
+              <div class="chef-speech">いらっしゃい！<br>腕を見せてみな！</div>
+
+              <div class="taisho">
                 <div class="taisho-band"><span>一</span></div>
-                <div class="taisho-face"><i class="brow brow-left"></i><i class="brow brow-right"></i><i class="eye eye-left"></i><i class="eye eye-right"></i><i class="nose"></i><i class="moustache"></i><i class="mouth"></i></div>
+                <div class="taisho-face">
+                  <i class="brow brow-left"></i>
+                  <i class="brow brow-right"></i>
+                  <i class="eye eye-left"></i>
+                  <i class="eye eye-right"></i>
+                  <i class="nose"></i>
+                  <i class="moustache"></i>
+                  <i class="mouth"></i>
+                </div>
                 <div class="taisho-neck"></div>
                 <div class="taisho-body"><span>大将</span></div>
-                <div class="taisho-arm arm-left"></div><div class="taisho-arm arm-right"></div>
+                <div class="taisho-arm arm-left"></div>
+                <div class="taisho-arm arm-right"></div>
               </div>
-              <div class="hero-bowl"><span>🍥</span><span>🍜</span><span>🥚</span></div>
+
+              <div class="hero-bowl">
+                <span>🍥</span>
+                <span>🍜</span>
+                <span>🥚</span>
+              </div>
               <div class="scene-caption">一杯入魂</div>
             </div>
           </div>
@@ -88,23 +132,17 @@
 
         <!-- ランキング画面 -->
         <section id="ranking-screen" class="game-screen hidden">
-          <p class="eyebrow">RAMEN MASTER · ONLINE RANKING</p>
+          <p class="eyebrow">RAMEN MASTER RANKING</p>
           <h2 class="instruction">職人ランキング</h2>
-          <p class="description">全国の職人たちと腕を競え。</p>
 
-          <div class="ranking-controls">
-            <label for="ranking-stage">ステージ</label>
-            <select id="ranking-stage">
-              <option value="3">初級・3秒</option>
-              <option value="5" selected>中級・5秒</option>
-              <option value="7">上級・7秒</option>
-            </select>
-            <button id="load-ranking" class="main-button">
-              <span>ランキング更新</span><b>↻</b>
-            </button>
-          </div>
+          <label for="ranking-stage">ステージ</label>
+          <select id="ranking-stage">
+            <option value="3">初級・3秒</option>
+            <option value="5" selected>中級・5秒</option>
+            <option value="7">上級・7秒</option>
+          </select>
 
-          <p id="ranking-message" class="description">ランキングを取得してください。</p>
+          <p id="ranking-message">ランキングを取得中...</p>
 
           <div class="ranking-table-wrap">
             <table class="ranking-table">
@@ -115,23 +153,33 @@
                   <th>誤差</th>
                 </tr>
               </thead>
-              <tbody id="ranking-list">
-                <tr>
-                  <td colspan="3">ランキングを取得してください</td>
-                </tr>
-              </tbody>
+              <tbody id="ranking-list"></tbody>
             </table>
           </div>
 
-          <button id="ranking-home-button" class="sub-button">ステージ選択に戻る</button>
+          <button id="ranking-home-button" class="sub-button">
+            ステージ選択に戻る
+          </button>
         </section>
 
         <!-- カウントダウン画面 -->
         <section id="countdown-screen" class="game-screen hidden">
           <p class="eyebrow">STEP 01 · NOODLES IN</p>
-          <div class="chef-row"><div class="mini-chef">👨🏻‍🍳</div><p id="countdown-line" class="chef-line">鍋の準備はいいか！</p></div>
+
+          <div class="chef-row">
+            <div class="mini-chef">👨🏻‍🍳</div>
+            <p id="countdown-line" class="chef-line">鍋の準備はいいか！</p>
+          </div>
+
           <h2 class="instruction">麺、投入！</h2>
-          <div class="noodle-pot"><div class="pot-steam">〰　〰　〰</div><div class="noodle-bundle">〰〰〰</div><div class="pot-rim"></div><div class="pot-body"></div></div>
+
+          <div class="noodle-pot">
+            <div class="pot-steam">〰　〰　〰</div>
+            <div class="noodle-bundle">〰〰〰</div>
+            <div class="pot-rim"></div>
+            <div class="pot-body"></div>
+          </div>
+
           <div id="countdown-number" class="countdown-number">3</div>
           <p class="description">「スタート！」の合図から計測開始。</p>
         </section>
@@ -139,39 +187,129 @@
         <!-- プレイ画面 -->
         <section id="play-screen" class="game-screen hidden">
           <p class="eyebrow">STEP 02 · COOKING</p>
-          <div class="chef-row"><div class="mini-chef">👨🏻‍🍳</div><p id="play-line" class="chef-line">麺の様子を見極めろ！</p></div>
+
+          <div class="chef-row">
+            <div class="mini-chef">👨🏻‍🍳</div>
+            <p id="play-line" class="chef-line">麺の様子を見極めろ！</p>
+          </div>
+
           <h2 class="instruction">最高の茹で加減を。</h2>
-          <div class="cooking-visual"><div class="steam steam-one"></div><div class="steam steam-two"></div><div class="steam steam-three"></div><div class="noodle-pot large"><div class="noodle-bundle">〰〰〰</div><div class="pot-rim"></div><div class="pot-body"></div></div></div>
+
+          <div class="cooking-visual">
+            <div class="steam steam-one"></div>
+            <div class="steam steam-two"></div>
+            <div class="steam steam-three"></div>
+
+            <div class="noodle-pot large">
+              <div class="noodle-bundle">〰〰〰</div>
+              <div class="pot-rim"></div>
+              <div class="pot-body"></div>
+            </div>
+          </div>
+
           <p class="target-label">目標時間</p>
-          <div class="target-time"><span id="target-display">5.00</span><small>秒</small></div>
+          <div class="target-time">
+            <span id="target-display">5.00</span>
+            <small>秒</small>
+          </div>
+
           <p class="description">感覚を信じて、湯切りボタン！</p>
-          <button id="stop-button" class="main-button stop-button"><span>湯切り！！</span><b>⚡</b></button>
+
+          <button id="stop-button" class="main-button stop-button">
+            <span>湯切り！！</span>
+            <b>⚡</b>
+          </button>
         </section>
 
         <!-- 結果画面 -->
         <section id="result-screen" class="game-screen hidden">
           <p class="eyebrow">STEP 03 · SERVE THE BOWL</p>
-          <div class="result-chef"><span class="mini-chef">👨🏻‍🍳</span><span id="result-line">よし、盛り付けだ！</span></div>
-          <div class="serving-bowl"><span>🍜</span><i>湯切り一閃</i></div>
-          <div id="new-record-banner" class="new-record hidden"><span>★</span> 自己ベスト更新！！ <span>★</span></div>
+
+          <div class="result-chef">
+            <span class="mini-chef">👨🏻‍🍳</span>
+            <span id="result-line">よし、盛り付けだ！</span>
+          </div>
+
+          <div class="serving-bowl">
+            <span>🍜</span>
+            <i>湯切り一閃</i>
+          </div>
+
+          <div id="new-record-banner" class="new-record hidden">
+            <span>★</span> 自己ベスト更新！！ <span>★</span>
+          </div>
+
           <p class="result-caption">あなたの湯切りタイム</p>
-          <div class="result-time"><span id="actual-time">5.00</span><small>秒</small></div>
+
+          <div class="result-time">
+            <span id="actual-time">5.00</span>
+            <small>秒</small>
+          </div>
+
           <div id="rank" class="rank">PERFECT</div>
           <p id="judge-text" class="judge-text">完璧な湯切りだ！</p>
+
           <div class="result-details">
-            <div><span>目標時間</span><strong id="result-target">5.00秒</strong></div>
-            <div><span>誤差</span><strong id="result-diff">±0.00秒</strong></div>
-            <div><span>ステージ</span><strong id="result-stage">中級</strong></div>
-            <div><span>自己ベスト</span><strong id="result-best">未記録</strong></div>
+            <div>
+              <span>目標時間</span>
+              <strong id="result-target">5.00秒</strong>
+            </div>
+            <div>
+              <span>誤差</span>
+              <strong id="result-diff">±0.00秒</strong>
+            </div>
+            <div>
+              <span>ステージ</span>
+              <strong id="result-stage">中級</strong>
+            </div>
+            <div>
+              <span>自己ベスト</span>
+              <strong id="result-best">未記録</strong>
+            </div>
           </div>
-          <button id="retry-button" class="main-button"><span>もう一杯、勝負！</span><b>↻</b></button>
-          <button id="home-button" class="sub-button">ステージ選択に戻る</button>
+
+          <!-- 結果画面専用ランキング -->
+          <div class="result-ranking">
+            <h3>このステージのランキング</h3>
+            <p id="result-ranking-message">ランキングを取得中...</p>
+
+            <div class="ranking-table-wrap">
+              <table class="ranking-table">
+                <thead>
+                  <tr>
+                    <th>順位</th>
+                    <th>職人名</th>
+                    <th>誤差</th>
+                  </tr>
+                </thead>
+                <tbody id="result-ranking-list"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <button id="retry-button" class="main-button">
+            <span>もう一杯、勝負！</span>
+            <b>↻</b>
+          </button>
+
+          <button id="home-button" class="sub-button">
+            ステージ選択に戻る
+          </button>
         </section>
+
       </div>
 
-      <div class="shop-footer"><span>手間ひま惜しまず</span><strong>★ RAMEN MASTER ★</strong><span>スープは命</span></div>
+      <div class="shop-footer">
+        <span>手間ひま惜しまず</span>
+        <strong>★ RAMEN MASTER ★</strong>
+        <span>スープは命</span>
+      </div>
     </section>
-    <footer><span>© RAMEN ARCADE</span><span>NO CLOCK. JUST INSTINCT.</span></footer>
+
+    <footer>
+      <span>© RAMEN ARCADE</span>
+      <span>NO CLOCK. JUST INSTINCT.</span>
+    </footer>
   </main>
 </body>
 </html>
