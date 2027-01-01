@@ -1,5 +1,4 @@
-
-// 湯切り一閃 Ver.4.0 - Online Ranking
+// 湯切り一閃 Ver.5.0 - GA Events + Result Ranking
 
 // Supabase接続
 const SUPABASE_URL = 'https://lttaovzksltgnujhxfgf.supabase.co';
@@ -15,6 +14,13 @@ const supabaseReady = import('https://esm.sh/@supabase/supabase-js@2')
   .catch(error => {
     console.error('Supabaseの読み込みに失敗:', error);
   });
+
+// Google Analyticsイベント送信
+function trackEvent(eventName, params = {}) {
+  if (typeof window.gtag === 'function') {
+    window.gtag('event', eventName, params);
+  }
+}
 
 // 画面要素
 const screens = {
@@ -37,10 +43,13 @@ const homeButton = document.getElementById('home-button');
 
 const rankingButton = document.getElementById('ranking-button');
 const rankingHomeButton = document.getElementById('ranking-home-button');
-const loadRankingButton = document.getElementById('load-ranking');
 const rankingStageSelect = document.getElementById('ranking-stage');
 const rankingList = document.getElementById('ranking-list');
 const rankingMessage = document.getElementById('ranking-message');
+
+// 結果画面のランキング要素
+const resultRankingList = document.getElementById('result-ranking-list');
+const resultRankingMessage = document.getElementById('result-ranking-message');
 
 const countdownNumber = document.getElementById('countdown-number');
 const countdownLine = document.getElementById('countdown-line');
@@ -190,6 +199,12 @@ function startGame() {
   playerNameInput.value = playerName;
   localStorage.setItem(NAME_KEY, playerName);
 
+  // GA：ゲーム開始イベント
+  trackEvent('game_start', {
+    stage_time: stageTime,
+    stage_name: stageName()
+  });
+
   clearTimers();
   targetDisplay.textContent = stageTime.toFixed(2);
   countdownLine.textContent = `${stageName()}の修行だ。集中しろ！`;
@@ -240,21 +255,45 @@ function stopCooking() {
 // ランク判定
 function getRank(difference) {
   if (difference <= 0.05)
-    return { name: 'LEGEND', message: '神業だ……！大将も脱帽の湯切り！', className: 'legend' };
+    return {
+      name: 'LEGEND',
+      message: '神業だ……！大将も脱帽の湯切り！',
+      className: 'legend'
+    };
 
   if (difference <= 0.15)
-    return { name: 'PERFECT', message: '完璧な湯切り！最高の一杯だ！', className: '' };
+    return {
+      name: 'PERFECT',
+      message: '完璧な湯切り！最高の一杯だ！',
+      className: ''
+    };
 
   if (difference <= 0.35)
-    return { name: 'EXCELLENT', message: '素晴らしい感覚。かなりの腕前だ！', className: '' };
+    return {
+      name: 'EXCELLENT',
+      message: '素晴らしい感覚。かなりの腕前だ！',
+      className: ''
+    };
 
   if (difference <= 0.7)
-    return { name: 'GOOD', message: 'いい線だ。もう少し感覚を研ぎ澄ませ！', className: '' };
+    return {
+      name: 'GOOD',
+      message: 'いい線だ。もう少し感覚を研ぎ澄ませ！',
+      className: ''
+    };
 
   if (difference <= 1.2)
-    return { name: 'NORMAL', message: 'まだまだ修行が必要だな。', className: '' };
+    return {
+      name: 'NORMAL',
+      message: 'まだまだ修行が必要だな。',
+      className: ''
+    };
 
-  return { name: 'MISS', message: '麺が伸びちまった……出直してこい！', className: 'miss' };
+  return {
+    name: 'MISS',
+    message: '麺が伸びちまった……出直してこい！',
+    className: 'miss'
+  };
 }
 
 // オンライン自己ベスト送信
@@ -266,7 +305,6 @@ async function submitOnlineRecord(playerName, stage, difference) {
       throw new Error('Supabaseに接続できませんでした');
     }
 
-    // 今回から誤差を秒単位の小数で保存
     const score = Number(difference.toFixed(2));
 
     const { data: existing, error: selectError } = await supabase
@@ -278,10 +316,9 @@ async function submitOnlineRecord(playerName, stage, difference) {
 
     if (selectError) throw selectError;
 
-    // すでにオンライン記録の方が良ければ更新しない
+    // オンライン記録の方が良ければ更新しない
     if (existing && Number(existing.score) <= score) {
-      resultLine.textContent = 'オンライン記録も自己ベストだ！';
-      return;
+      return { success: true, updated: false };
     }
 
     let result;
@@ -304,22 +341,113 @@ async function submitOnlineRecord(playerName, stage, difference) {
 
     if (result.error) throw result.error;
 
-    resultLine.textContent = 'オンライン自己ベスト更新！';
-
     console.log('オンライン記録を保存しました:', {
       playerName,
       stage,
       score
     });
 
+    return { success: true, updated: true };
+
   } catch (error) {
     console.error('オンライン記録の保存に失敗:', error);
-    resultLine.textContent = 'オンライン保存に失敗しました。';
+    return { success: false, error };
   }
 }
 
+// ランキングの共通表示処理
+async function fetchAndRenderRanking(stage, listElement, messageElement) {
+  messageElement.textContent = 'ランキングを取得中...';
+  listElement.replaceChildren();
+
+  try {
+    await supabaseReady;
+
+    if (!supabase) {
+      throw new Error('Supabaseに接続できませんでした');
+    }
+
+    const { data, error } = await supabase
+      .from('scores')
+      .select('player_name, score')
+      .eq('stage_time', stage)
+      .order('score', { ascending: true })
+      .limit(10);
+
+    if (error) throw error;
+
+    listElement.replaceChildren();
+
+    if (!data || data.length === 0) {
+      messageElement.textContent =
+        'まだ記録がありません。最初の職人を目指そう！';
+
+      const tr = document.createElement('tr');
+      const td = document.createElement('td');
+      td.colSpan = 3;
+      td.textContent = '記録なし';
+      tr.appendChild(td);
+      listElement.appendChild(tr);
+      return;
+    }
+
+    data.forEach((player, index) => {
+      const tr = document.createElement('tr');
+
+      const rankCell = document.createElement('td');
+      rankCell.textContent = index + 1;
+
+      const nameCell = document.createElement('td');
+      nameCell.textContent = player.player_name;
+
+      const scoreCell = document.createElement('td');
+      scoreCell.textContent =
+        `±${Number(player.score).toFixed(2)}秒`;
+
+      tr.append(rankCell, nameCell, scoreCell);
+      listElement.appendChild(tr);
+    });
+
+    messageElement.textContent =
+      `${stageName(stage)}・上位${data.length}名`;
+
+  } catch (error) {
+    console.error('ランキング取得エラー:', error);
+
+    messageElement.textContent =
+      'ランキングを取得できませんでした。通信状況を確認してください。';
+
+    const tr = document.createElement('tr');
+    const td = document.createElement('td');
+    td.colSpan = 3;
+    td.textContent = '読み込みに失敗しました';
+    tr.appendChild(td);
+    listElement.appendChild(tr);
+  }
+}
+
+// 結果画面のランキング
+async function loadResultRanking(stage) {
+  await fetchAndRenderRanking(
+    stage,
+    resultRankingList,
+    resultRankingMessage
+  );
+}
+
+// ランキング専用画面
+async function loadRanking() {
+  const selectedStage = Number(rankingStageSelect.value);
+
+  await fetchAndRenderRanking(
+    selectedStage,
+    rankingList,
+    rankingMessage
+  );
+}
+
 // 結果表示
-function showResult(elapsed) {
+async function showResult(elapsed) {
   clearTimers();
 
   const difference = Math.abs(elapsed - stageTime);
@@ -348,69 +476,38 @@ function showResult(elapsed) {
     : 'よし、いい一杯に仕上がった！';
 
   updateBestDisplays();
+
+  // GA：ゲーム終了イベント
+  trackEvent('game_end', {
+    stage_time: stageTime,
+    stage_name: stageName(),
+    elapsed_time: Number(elapsed.toFixed(2)),
+    difference: Number(difference.toFixed(2)),
+    rank: rank.name
+  });
+
+  // 結果画面を先に表示
   showScreen('result');
 
-  if (isNewRecord) {
-    const playerName = playerNameInput.value.trim();
-    submitOnlineRecord(playerName, stageTime, difference);
+  // ランキング表示を初期化
+  resultRankingMessage.textContent = 'ランキングを取得中...';
+  resultRankingList.replaceChildren();
+
+  // オンライン保存が終わってからランキングを取得する
+  const playerName = playerNameInput.value.trim();
+  const saveResult = await submitOnlineRecord(
+    playerName,
+    stageTime,
+    difference
+  );
+
+  if (!saveResult.success) {
+    resultLine.textContent = 'オンライン保存に失敗しました。';
+  } else if (saveResult.updated) {
+    resultLine.textContent = 'オンライン自己ベスト更新！';
   }
-}
 
-// オンラインランキング取得
-async function loadRanking() {
-  const selectedStage = Number(rankingStageSelect.value);
-
-  rankingMessage.textContent = 'ランキングを取得中...';
-  rankingList.replaceChildren();
-
-  try {
-    await supabaseReady;
-
-    if (!supabase) {
-      throw new Error('Supabaseに接続できませんでした');
-    }
-
-    const { data, error } = await supabase
-      .from('scores')
-      .select('player_name, score')
-      .eq('stage_time', selectedStage)
-      .order('score', { ascending: true })
-      .limit(10);
-
-    if (error) throw error;
-
-    rankingList.replaceChildren();
-
-    if (data.length === 0) {
-      rankingMessage.textContent = 'まだ記録がありません。最初の職人を目指そう！';
-      return;
-    }
-
-    data.forEach((player, index) => {
-      const tr = document.createElement('tr');
-
-      const rankCell = document.createElement('td');
-      rankCell.textContent = index + 1;
-
-      const nameCell = document.createElement('td');
-      nameCell.textContent = player.player_name;
-
-      const scoreCell = document.createElement('td');
-      scoreCell.textContent =
-        `±${Number(player.score).toFixed(2)}秒`;
-
-      tr.append(rankCell, nameCell, scoreCell);
-      rankingList.appendChild(tr);
-    });
-
-    rankingMessage.textContent =
-      `${stageName(selectedStage)}・上位${data.length}名`;
-
-  } catch (error) {
-    console.error('ランキング取得エラー:', error);
-    rankingMessage.textContent =
-      'ランキングを取得できませんでした。通信状況を確認してください。';
-  }
+  await loadResultRanking(stageTime);
 }
 
 // ボタン操作
@@ -431,8 +528,8 @@ rankingButton.addEventListener('click', () => {
   loadRanking();
 });
 
-// ランキング更新
-loadRankingButton.addEventListener('click', loadRanking);
+// ステージ選択を変えたら自動更新
+rankingStageSelect.addEventListener('change', loadRanking);
 
 // ランキングから戻る
 rankingHomeButton.addEventListener('click', () => {
